@@ -276,11 +276,23 @@ describe("Posts read/list/feed/favorites integration tests", () => {
 				likedBy: [],
 				likeCount: 1,
 			},
+			{
+				title: "No Likes",
+				slug: "no-likes",
+				locked: false,
+				content: "z",
+				status: "published",
+				deleted: false,
+				author: new Types.ObjectId(author.user._id),
+				likedBy: [],
+				likeCount: 0,
+			},
 		]);
 
 		const res = await request(app).get("/api/posts/favorites").expect(200);
 		expect(Array.isArray(res.body.docs)).toBe(true);
 		expect(res.body.docs.length).toBeLessThanOrEqual(FAVORITES_LIMIT);
+		expect(res.body.docs.every((post: { likeCount: number }) => post.likeCount > 0)).toBe(true);
 		expect(res.body.docs[0].likeCount).toBeGreaterThanOrEqual(res.body.docs[1].likeCount);
 	});
 

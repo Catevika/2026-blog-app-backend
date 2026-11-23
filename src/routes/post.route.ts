@@ -339,8 +339,9 @@ router.get(
 			const posts = await Post.find({
 				status: "published",
 				deleted: false,
+				likeCount: { $gt: 0 },
 			})
-				.sort({ likeCount: -1 })
+				.sort({ likeCount: -1, updatedAt: -1, _id: -1 })
 				.skip(skip)
 				.limit(FAVORITES_LIMIT)
 				.populate<{ author: IUserRef }>("author", "name email")

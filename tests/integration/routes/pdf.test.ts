@@ -1,7 +1,6 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Types } from "mongoose";
 import { TimeoutError } from "puppeteer";
-import type { Browser, Page } from "puppeteer";
 import { Post } from "../../../src/models/Post.js";
 import { User } from "../../../src/models/User.js";
 import { loginTestUser } from "../../helpers/authHelpers.js";
@@ -116,10 +115,7 @@ describe("PDF route integration (in-memory DB, puppeteer mocked)", () => {
 		raw.page.evaluate.mockResolvedValue(true);
 		raw.page.pdf.mockResolvedValue(Buffer.from("draft-pdf"));
 
-		vi.spyOn(browserService, "createBrowser").mockResolvedValue({
-			newPage: vi.fn().mockResolvedValue(raw.page as unknown as Page),
-			close: vi.fn().mockResolvedValue(undefined),
-		} as unknown as Browser);
+		vi.spyOn(browserService, "createBrowser").mockResolvedValue(raw.browser);
 
 		const res = await agent
 			.post("/api/pdf")
@@ -128,6 +124,17 @@ describe("PDF route integration (in-memory DB, puppeteer mocked)", () => {
 			.expect(200);
 
 		expect(res.body).toEqual(Buffer.from("draft-pdf"));
+		expect(raw.browserContext.setCookie).toHaveBeenCalledWith(
+			expect.objectContaining({
+				name: "accessToken",
+				value: expect.any(String),
+				domain: "mock-frontend",
+				path: "/",
+				httpOnly: true,
+				secure: false,
+				sameSite: "Lax",
+			}),
+		);
 	});
 
 	// ---------------------------------------------------------
@@ -153,10 +160,7 @@ describe("PDF route integration (in-memory DB, puppeteer mocked)", () => {
 		raw.page.evaluate.mockResolvedValue(true);
 		raw.page.pdf.mockResolvedValue(Buffer.from("int-pdf"));
 
-		vi.spyOn(browserService, "createBrowser").mockResolvedValue({
-			newPage: vi.fn().mockResolvedValue(raw.page as unknown as Page),
-			close: vi.fn().mockResolvedValue(undefined),
-		} as unknown as Browser);
+		vi.spyOn(browserService, "createBrowser").mockResolvedValue(raw.browser);
 
 		const res = await agent
 			.post("/api/pdf")
@@ -207,10 +211,7 @@ describe("PDF route integration (in-memory DB, puppeteer mocked)", () => {
 		// MUST return false → route interprets as "not ready"
 		raw.page.evaluate.mockResolvedValue(false);
 
-		vi.spyOn(browserService, "createBrowser").mockResolvedValue({
-			newPage: vi.fn().mockResolvedValue(raw.page as unknown as Page),
-			close: vi.fn().mockResolvedValue(undefined),
-		} as unknown as Browser);
+		vi.spyOn(browserService, "createBrowser").mockResolvedValue(raw.browser);
 
 		const res = await agent.post("/api/pdf").send({ postId: postId.toString() }).expect(500);
 
@@ -238,10 +239,7 @@ describe("PDF route integration (in-memory DB, puppeteer mocked)", () => {
 		const { raw } = createMockPuppeteer();
 		raw.page.goto.mockRejectedValue(new TimeoutError("timeout exceeded"));
 
-		vi.spyOn(browserService, "createBrowser").mockResolvedValue({
-			newPage: vi.fn().mockResolvedValue(raw.page as unknown as Page),
-			close: vi.fn().mockResolvedValue(undefined),
-		} as unknown as Browser);
+		vi.spyOn(browserService, "createBrowser").mockResolvedValue(raw.browser);
 
 		const res = await agent.post("/api/pdf").send({ postId: postId.toString() }).expect(504);
 

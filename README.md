@@ -189,6 +189,9 @@ CLOUDINARY_API_SECRET=your-cloudinary-api-secret
 
 `PORT` defaults to `3000`; use `4000` for the frontend's default local Vite proxy. MongoDB and the Cloudinary values are needed for their respective features. Do not commit real credentials.
 
+In production, set `FRONTEND_URL` to the public frontend origin. It defaults to
+`https://2026-catevika-blog-frontend.vercel.app` when `NODE_ENV=production`.
+
 For local development, `npm run dev` loads `.env.dev` when it exists, before
 falling back to values in `.env`. Set `FRONTEND_URL=http://localhost:5173` there
 so Puppeteer renders the local Vite export page instead of the deployed frontend.

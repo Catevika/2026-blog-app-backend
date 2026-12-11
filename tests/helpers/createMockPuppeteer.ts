@@ -1,4 +1,4 @@
-import type { Browser, Page } from "puppeteer";
+import type { Browser, BrowserContext, Page } from "puppeteer";
 import type { Mock } from "vitest";
 import { vi } from "vitest";
 
@@ -34,14 +34,25 @@ export function createMockPuppeteer() {
 		>,
 	};
 
+	const browserContext = {
+		setCookie: vi.fn() as Mock<
+			(cookie: Parameters<BrowserContext["setCookie"]>[0]) => Promise<void>
+		>,
+	};
+
 	const browser = {
 		newPage: vi.fn().mockResolvedValue(page as unknown as Page) as Mock<() => Promise<Page>>,
 		close: vi.fn().mockResolvedValue(undefined) as Mock<() => Promise<void>>,
+		defaultBrowserContext: vi.fn().mockReturnValue(browserContext),
 	};
 
 	return {
 		page: page as unknown as Page,
 		browser: browser as unknown as Browser,
-		raw: { page, browser },
+		raw: {
+			page,
+			browser: browser as unknown as Browser,
+			browserContext,
+		},
 	};
 }

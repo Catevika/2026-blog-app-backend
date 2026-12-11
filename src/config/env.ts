@@ -28,4 +28,12 @@ export const ENV: AppEnv = {
 	get CORS_ORIGIN() {
 		return process.env?.["CORS_ORIGIN"] ?? "http://localhost:5173";
 	},
+	get FRONTEND_URL() {
+		return (
+			process.env?.["FRONTEND_URL"] ??
+			(this.NODE_ENV === "production"
+				? "https://2026-catevika-blog-frontend.vercel.app"
+				: "http://localhost:5173")
+		);
+	},
 };

@@ -10,6 +10,7 @@ export type AppEnv = {
 	VITEST: string;
 	TEST_RATE_LIMITER: string;
 	CORS_ORIGIN: string;
+	FRONTEND_URL: string;
 };
 
 //------------------------------------------------------------

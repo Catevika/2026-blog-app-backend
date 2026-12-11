@@ -2,6 +2,8 @@ import type { Request } from "express";
 import { Router } from "express";
 import { Types } from "mongoose";
 import { TimeoutError, type Browser } from "puppeteer";
+import { ACCESS_COOKIE_NAME } from "../config/authConfig.js";
+import { ENV } from "../config/env.js";
 import { Post } from "../models/Post.js";
 import * as browserService from "../services/browserService.js";
 import type { PdfRequestBody } from "../types/index.js";
@@ -67,7 +69,21 @@ router.post("/", authenticateToken, async (req, res) => {
 		await page.setViewport({ width: 1280, height: 900 });
 
 		// Dynamic extraction of the production frontend routing target configuration
-		const frontendBaseUrl = process.env["FRONTEND_URL"] ?? "http://localhost:5173";
+		const frontendBaseUrl = ENV.FRONTEND_URL;
+
+		const accessToken = req.cookies?.[ACCESS_COOKIE_NAME];
+		if (typeof accessToken === "string") {
+			const frontendUrl = new URL(frontendBaseUrl);
+			await browser.defaultBrowserContext().setCookie({
+				name: ACCESS_COOKIE_NAME,
+				value: accessToken,
+				domain: frontendUrl.hostname,
+				path: "/",
+				httpOnly: true,
+				secure: frontendUrl.protocol === "https:",
+				sameSite: "Lax",
+			});
+		}
 
 		// Load your frontend export page
 		await page.goto(`${frontendBaseUrl}/export/${postId}`, {

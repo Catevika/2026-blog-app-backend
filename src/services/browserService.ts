@@ -3,7 +3,7 @@ import puppeteer from "puppeteer";
 
 export async function createBrowser(): Promise<Browser> {
 	return await puppeteer.launch({
-		headless: true,
+		headless: "shell",
 		args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
 	});
 }

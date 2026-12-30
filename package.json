@@ -52,7 +52,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.10.0",
-    "mongoose": "^9.13.4",
+    "mongoose": "^9.13.5",
     "multer": "^2.5.0",
     "puppeteer": "^26.1.0",
     "rate-limiter-flexible": "^11.7.1"
